@@ -1,0 +1,46 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  name      String   @db.VarChar(100)
+  email     String   @unique @db.VarChar(150)
+  senha     String
+  createdAt DateTime @default(now())
+  receitas  Receitas[]
+}
+
+model Category {
+  id      Int      @id @default(autoincrement())
+  name    String   @unique @db.VarChar(50)
+  receitas Receitas[]
+}
+
+enum Difficulty {
+  FACIL
+  MEDIA
+  DIFICIL
+}
+
+model Receitas {
+  id           Int        @id @default(autoincrement())
+  title        String     @db.VarChar(100)
+  ingredients  String     @db.Text
+  instructions String     @db.Text
+  prepTime     Int
+  servings     Int
+  difficulty   Difficulty @default(MEDIA)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  userId     Int
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  categoryId Int
+  category   Category @relation(fields: [categoryId], references: [id])
+}
